@@ -1,0 +1,364 @@
+admin.html
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>STREAMX ADMIN</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: #0b0c10; color: #fff; padding-bottom: 50px; }
+        
+        /* Header */
+        .header {
+            background: #111319;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #ff0f43;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .brand { color: #ff0f43; font-size: 20px; font-weight: 800; letter-spacing: 1px; display: flex; align-items: center; gap: 8px; }
+        .logout-btn { background: #ff0f43; color: #fff; border: none; padding: 8px 14px; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 13px; }
+        
+        .container { max-width: 600px; margin: 0 auto; padding: 15px; }
+        
+        /* Live User Card */
+        .live-card {
+            background: #15171e;
+            border: 1px solid #262936;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .live-title { color: #2ecc71; font-size: 14px; display: flex; justify-content: center; align-items: center; gap: 6px; margin-bottom: 8px; }
+        .live-count { color: #2ecc71; font-size: 36px; font-weight: bold; }
+        
+        /* Navigation Tabs */
+        .tabs { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 20px; }
+        .tabs::-webkit-scrollbar { display: none; }
+        .tab-btn {
+            background: #1e212b; color: #ccc; border: none; padding: 12px 18px;
+            border-radius: 10px; font-size: 14px; font-weight: 600; white-space: nowrap; cursor: pointer;
+            display: flex; align-items: center; gap: 8px;
+        }
+        .tab-btn.active { background: #ff0f43; color: #fff; box-shadow: 0 4px 15px rgba(255, 15, 67, 0.3); }
+        
+        /* Card Box */
+        .box { background: #15171e; border: 1px solid #262936; border-radius: 15px; padding: 20px; margin-bottom: 20px; }
+        .box-title { font-size: 18px; font-weight: bold; margin-bottom: 15px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid #262936; padding-bottom: 10px; }
+        .box-title i { color: #ff0f43; }
+        
+        /* Form Inputs */
+        .input-group { margin-bottom: 15px; }
+        .input-group label { display: block; color: #aaa; font-size: 13px; margin-bottom: 6px; }
+        input, select, textarea {
+            width: 100%; background: #0f1116; border: 1px solid #2a2e3d; color: #fff;
+            padding: 12px 15px; border-radius: 10px; font-size: 14px; outline: none;
+        }
+        input:focus, select:focus { border-color: #ff0f43; }
+        
+        /* Buttons */
+        .btn-blue { background: #0099ff; color: #fff; border: none; padding: 12px 18px; border-radius: 10px; font-weight: bold; cursor: pointer; }
+        .btn-green { background: #00e676; color: #000; border: none; width: 100%; padding: 14px; border-radius: 10px; font-size: 16px; font-weight: bold; cursor: pointer; margin-top: 10px; }
+        .btn-red { background: #ff0f43; color: #fff; border: none; padding: 8px 12px; border-radius: 8px; cursor: pointer; }
+        .btn-yellow { background: #ffc107; color: #000; border: none; padding: 8px 12px; border-radius: 8px; cursor: pointer; font-weight: bold; }
+        
+        /* Category List */
+        .cat-add-row { display: flex; gap: 10px; margin-bottom: 20px; }
+        .cat-item {
+            background: #1a1d26; border: 1px solid #2a2e3d; border-radius: 10px;
+            padding: 12px 15px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;
+        }
+        .cat-name { display: flex; align-items: center; gap: 10px; font-weight: 600; }
+        .cat-name i { color: #0099ff; }
+        
+        /* Video Item */
+        .vid-card {
+            background: #1a1d26; border: 1px solid #2a2e3d; border-radius: 12px; padding: 15px; margin-bottom: 15px;
+        }
+        .vid-title { font-size: 16px; font-weight: bold; margin-bottom: 10px; }
+        .vid-badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 15px; font-size: 12px; }
+        .badge { background: #111319; border: 1px solid #333; padding: 4px 10px; border-radius: 20px; display: flex; align-items: center; gap: 5px; }
+        .badge.cat { border-color: #2ecc71; color: #2ecc71; }
+        .vid-actions { display: flex; gap: 10px; }
+        .vid-actions button { flex: 1; padding: 10px; border-radius: 8px; font-size: 13px; display: flex; justify-content: center; align-items: center; gap: 6px; border: none; font-weight: bold; cursor: pointer; }
+        
+        /* Login Overlay */
+        #loginOverlay {
+            position: fixed; inset: 0; background: #0b0c10; z-index: 999;
+            display: flex; justify-content: center; align-items: center; padding: 20px;
+        }
+        .login-box { background: #15171e; border: 1px solid #262936; padding: 30px; border-radius: 15px; width: 100%; max-width: 350px; text-align: center; }
+        
+        .section { display: none; }
+        .section.active { display: block; }
+    </style>
+</head>
+<body>
+
+    <!-- Login Screen -->
+    <div id="loginOverlay">
+        <div class="login-box">
+            <h2 style="color: #ff0f43; margin-bottom: 20px;"><i class="fa-solid fa-video"></i> STREAMX ADMIN</h2>
+            <div class="input-group">
+                <input type="password" id="adminPass" placeholder="অ্যাডমিন পাসওয়ার্ড দিন (ডিফল্ট: 123456)">
+            </div>
+            <button class="btn-green" onclick="checkLogin()">লগইন করুন</button>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <div class="header">
+        <div class="brand"><i class="fa-solid fa-video"></i> STREAMX ADMIN</div>
+        <button class="logout-btn" onclick="logout()"><i class="fa-solid fa-right-from-bracket"></i> Logout</button>
+    </div>
+
+    <div class="container">
+        <!-- Real-time Live Users -->
+        <div class="live-card">
+            <div class="live-title"><i class="fa-solid fa-circle fa-xs"></i> রিয়েল-টাইম লাইভ ইউজার</div>
+            <div class="live-count" id="liveUsers">0</div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('settings', this)"><i class="fa-solid fa-gear"></i> সেটিংস</button>
+            <button class="tab-btn" onclick="switchTab('categories', this)"><i class="fa-solid fa-layer-group"></i> ক্যাটাগরি</button>
+            <button class="tab-btn" onclick="switchTab('upload', this)"><i class="fa-solid fa-cloud-arrow-up"></i> ভিডিও আপলোড</button>
+            <button class="tab-btn" onclick="switchTab('manage', this)"><i class="fa-solid fa-list-check"></i> ভিডিও ম্যানেজ</button>
+        </div>
+
+        <!-- 1. Settings Section (AdsGram & Monetag) -->
+        <div id="settings" class="section active">
+            <div class="box">
+                <div class="box-title"><i class="fa-solid fa-play"></i> ভিডিও মিড-রোল ও অ্যাড সেটিংস</div>
+                <div class="input-group">
+                    <label>অ্যাড টাইম (কমা দিয়ে সেকেন্ড)</label>
+                    <input type="text" id="midRollTimes" placeholder="যেমন: 30,90,180">
+                </div>
+                <div class="input-group">
+                    <label>ভিডিও Adsgram Block ID</label>
+                    <input type="text" id="adsgramBlockId" placeholder="যেমন: 29291">
+                </div>
+                <div class="input-group">
+                    <label>Monetag Zone ID</label>
+                    <input type="text" id="monetagZoneId" placeholder="যেমন: 10864799">
+                </div>
+                
+                <div class="box-title" style="margin-top: 20px; border: none; color: #2ecc71;"><i class="fa-regular fa-clock" style="color: #2ecc71;"></i> আইডল অ্যাড (Idle Ad)</div>
+                <div class="input-group">
+                    <label>আইডল অ্যাড টাইম (সেকেন্ড)</label>
+                    <input type="number" id="idleAdTime" placeholder="যেমন: 120">
+                </div>
+                <div class="input-group">
+                    <label>আইডল Adsgram Block ID</label>
+                    <input type="text" id="idleAdsgramId" placeholder="যেমন: int-29576">
+                </div>
+                <button class="btn-green" onclick="saveSettings()"><i class="fa-solid fa-floppy-disk"></i> সেটিংস সেভ করুন</button>
+            </div>
+        </div>
+
+        <!-- 2. Categories Section -->
+        <div id="categories" class="section">
+            <div class="box">
+                <div class="box-title"><i class="fa-solid fa-layer-group"></i> ক্যাটাগরি ম্যানেজমেন্ট</div>
+                <label style="color: #aaa; font-size: 13px; display: block; margin-bottom: 8px;">নতুন ক্যাটাগরি তৈরি করুন</label>
+                <div class="cat-add-row">
+                    <input type="text" id="newCatName" placeholder="+ যেমন: Movie, Funny">
+                    <button class="btn-blue" onclick="addCategory()" style="white-space: nowrap;">Add Category</button>
+                </div>
+                <div id="catList"></div>
+            </div>
+        </div>
+
+        <!-- 3. Upload Video Section -->
+        <div id="upload" class="section">
+            <div class="box">
+                <div class="box-title"><i class="fa-solid fa-cloud-arrow-up"></i> নতুন ভিডিও আপলোড</div>
+                <div class="input-group">
+                    <label>ভিডিও টাইটেল</label>
+                    <input type="text" id="vidTitle" placeholder="ভিডিওর নাম লিখুন">
+                </div>
+                <div class="input-group">
+                    <label>ক্যাটাগরি নির্বাচন করুন</label>
+                    <select id="vidCat"></select>
+                </div>
+                <div class="input-group">
+                    <label>থাম্বনেইল ইমেজ লিংক (URL)</label>
+                    <input type="text" id="vidThumb" placeholder="https://example.com/thumb.jpg">
+                </div>
+                <div class="input-group">
+                    <label>ভিডিও ডাইরেক্ট লিংক (MP4 / M3U8)</label>
+                    <input type="text" id="vidUrl" placeholder="https://example.com/video.mp4">
+                </div>
+                <button class="btn-green" onclick="uploadVideo()"><i class="fa-solid fa-upload"></i> ভিডিও পাবলিশ করুন</button>
+            </div>
+        </div>
+
+        <!-- 4. Manage Videos Section -->
+        <div id="manage" class="section">
+            <div class="box">
+                <div class="box-title"><i class="fa-solid fa-list-check"></i> ভিডিও ম্যানেজমেন্ট</div>
+                <div id="videoList"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getDatabase, ref, set, push, onValue, remove } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDlPLuk5Dh_a5sl2O8H4U_25mprpBn83ck",
+            authDomain: "streamx-app-72890.firebaseapp.com",
+            databaseURL: "https://streamx-app-72890-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "streamx-app-72890",
+            storageBucket: "streamx-app-72890.firebasestorage.app",
+            messagingSenderId: "715007860322",
+            appId: "1:715007860322:web:aed8863bab4c0c237e7b3b",
+            measurementId: "G-8KMQ1LZS9N"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+
+        // Admin Login Logic
+        const ADMIN_PASS = "123456";
+        if(localStorage.getItem('streamx_admin') === 'true') {
+            document.getElementById('loginOverlay').style.display = 'none';
+        }
+        window.checkLogin = function() {
+            if(document.getElementById('adminPass').value === ADMIN_PASS) {
+                localStorage.setItem('streamx_admin', 'true');
+                document.getElementById('loginOverlay').style.display = 'none';
+            } else {
+                alert('ভুল পাসওয়ার্ড!');
+            }
+        }
+        window.logout = function() {
+            localStorage.removeItem('streamx_admin');
+            location.reload();
+        }
+
+        // Tab Switching
+        window.switchTab = function(tabId, btn) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            btn.classList.add('active');
+        }
+
+        // Live Users Listener
+        onValue(ref(db, 'online_users'), (snap) => {
+            document.getElementById('liveUsers').innerText = snap.size || 0;
+        });
+
+        // Settings Save & Load
+        onValue(ref(db, 'settings'), (snap) => {
+            const data = snap.val();
+            if(data) {
+                document.getElementById('midRollTimes').value = data.midRollTimes || '';
+                document.getElementById('adsgramBlockId').value = data.adsgramBlockId || '';
+                document.getElementById('monetagZoneId').value = data.monetagZoneId || '';
+                document.getElementById('idleAdTime').value = data.idleAdTime || '';
+                document.getElementById('idleAdsgramId').value = data.idleAdsgramId || '';
+            }
+        });
+        window.saveSettings = function() {
+            set(ref(db, 'settings'), {
+                midRollTimes: document.getElementById('midRollTimes').value,
+                adsgramBlockId: document.getElementById('adsgramBlockId').value,
+                monetagZoneId: document.getElementById('monetagZoneId').value,
+                idleAdTime: document.getElementById('idleAdTime').value,
+                idleAdsgramId: document.getElementById('idleAdsgramId').value
+            }).then(() => alert('সেটিংস সফলভাবে সেভ হয়েছে!'));
+        }
+
+        // Category Management
+        window.addCategory = function() {
+            const name = document.getElementById('newCatName').value.trim();
+            if(!name) return alert('ক্যাটাগরির নাম লিখুন');
+            push(ref(db, 'categories'), { name: name }).then(() => {
+                document.getElementById('newCatName').value = '';
+            });
+        }
+        window.deleteCategory = function(key) {
+            if(confirm('এই ক্যাটাগরি ডিলিট করতে চান?')) {
+                remove(ref(db, 'categories/' + key));
+            }
+        }
+        onValue(ref(db, 'categories'), (snap) => {
+            const catList = document.getElementById('catList');
+            const vidCat = document.getElementById('vidCat');
+            catList.innerHTML = '';
+            vidCat.innerHTML = '';
+            snap.forEach((child) => {
+                const key = child.key;
+                const val = child.val();
+                catList.innerHTML += `
+                    <div class="cat-item">
+                        <div class="cat-name"><i class="fa-solid fa-folder"></i> ${val.name}</div>
+                        <button class="btn-red" onclick="deleteCategory('${key}')"><i class="fa-solid fa-trash"></i></button>
+                    </div>`;
+                vidCat.innerHTML += `<option value="${val.name}">${val.name}</option>`;
+            });
+        });
+
+        // Video Upload
+        window.uploadVideo = function() {
+            const title = document.getElementById('vidTitle').value.trim();
+            const category = document.getElementById('vidCat').value;
+            const thumb = document.getElementById('vidThumb').value.trim();
+            const url = document.getElementById('vidUrl').value.trim();
+            if(!title || !url) return alert('টাইটেল এবং ভিডিও লিংক অবশ্যই দিতে হবে!');
+            
+            push(ref(db, 'videos'), {
+                title, category, thumb, url,
+                views: 0, likes: 0, dislikes: 0, comments: 0,
+                timestamp: Date.now()
+            }).then(() => {
+                alert('ভিডিও পাবলিশ হয়েছে!');
+                document.getElementById('vidTitle').value = '';
+                document.getElementById('vidThumb').value = '';
+                document.getElementById('vidUrl').value = '';
+            });
+        }
+
+        // Video Manage List
+        window.deleteVideo = function(key) {
+            if(confirm('এই ভিডিওটি ডিলিট করতে চান?')) {
+                remove(ref(db, 'videos/' + key));
+            }
+        }
+        onValue(ref(db, 'videos'), (snap) => {
+            const videoList = document.getElementById('videoList');
+            videoList.innerHTML = '';
+            snap.forEach((child) => {
+                const key = child.key;
+                const v = child.val();
+                videoList.innerHTML += `
+                    <div class="vid-card">
+                        <div class="vid-title">${v.title}</div>
+                        <div class="vid-badges">
+                            <span class="badge cat"><i class="fa-solid fa-folder"></i> ${v.category || 'All'}</span>
+                            <span class="badge"><i class="fa-solid fa-eye"></i> ${v.views || 0}</span>
+                            <span class="badge"><i class="fa-solid fa-thumbs-up"></i> ${v.likes || 0}</span>
+                            <span class="badge"><i class="fa-solid fa-comment"></i> ${v.comments || 0}</span>
+                        </div>
+                        <div class="vid-actions">
+                            <button class="btn-yellow" onclick="alert('কমেন্ট মডারেশন শীঘ্রই আসছে')"><i class="fa-solid fa-comment"></i> কমেন্টস</button>
+                            <button class="btn-red" onclick="deleteVideo('${key}')"><i class="fa-solid fa-trash"></i> ডিলিট</button>
+                        </div>
+                    </div>`;
+            });
+        });
+    </script>
+</body>
+</html>
